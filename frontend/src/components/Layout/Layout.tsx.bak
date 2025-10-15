@@ -1,0 +1,260 @@
+import { useState } from 'react';
+import { Outlet, useNavigate, Link } from 'react-router-dom';
+import { useDispatch } from 'react-redux';
+import {
+  AppBar,
+  Box,
+  CssBaseline,
+  Drawer,
+  IconButton,
+  List,
+  ListItem,
+  ListItemButton,
+  ListItemIcon,
+  ListItemText,
+  Toolbar,
+  Typography,
+  Divider,
+  Button,
+  Avatar,
+  useTheme,
+} from '@mui/material';
+import { styled } from '@mui/material/styles';
+import { green } from '@mui/material/colors';
+import {
+  Menu as MenuIcon,
+  Dashboard,
+  People,
+  Inventory,
+  Business,
+  Logout,
+} from '@mui/icons-material';
+import { logout } from '../../store/slices/authSlice';
+
+const drawerWidth = 240;
+
+interface NavItem {
+  text: string;
+  path: string;
+  icon: React.ReactNode;
+}
+
+const navItems: NavItem[] = [
+  { text: 'Dashboard', path: '/', icon: <Dashboard /> },
+  { text: 'Usuarios', path: '/usuarios', icon: <People /> },
+  { text: 'Productos', path: '/productos', icon: <Inventory /> },
+  { text: 'Clientes', path: '/clientes', icon: <Business /> },
+];
+
+// Styled Components
+const StyledDrawer = styled(Drawer)(({ theme }) => ({
+  '& .MuiDrawer-paper': {
+    backgroundColor: '#ffffff',
+    color: theme.palette.text.primary,
+    borderRight: 'none',
+    boxShadow: '2px 0 8px rgba(0,0,0,0.1)',
+  },
+}));
+
+const StyledAppBar = styled(AppBar)(({ theme }) => ({
+  backgroundColor: '#ffffff',
+  color: theme.palette.text.primary,
+  boxShadow: '0 2px 8px rgba(0,0,0,0.1)',
+}));
+
+const StyledListItem = styled(ListItem)({
+  margin: '4px 8px',
+  borderRadius: '12px',
+  overflow: 'hidden',
+  '&:hover': {
+    backgroundColor: 'rgba(0, 0, 0, 0.04)',
+  },
+});
+
+const StyledListItemButton = styled(ListItemButton)(({ theme }) => ({
+  borderRadius: '12px',
+  '&.Mui-selected': {
+    backgroundColor: green[50],
+    color: green[700],
+    '& .MuiListItemIcon-root': {
+      color: green[700],
+    },
+    '&:hover': {
+      backgroundColor: green[100],
+    },
+  },
+}));
+
+const Layout = () => {
+  const [mobileOpen, setMobileOpen] = useState(false);
+  const navigate = useNavigate();
+  const dispatch = useDispatch();
+  const theme = useTheme();
+
+  const handleDrawerToggle = () => {
+    setMobileOpen(!mobileOpen);
+  };
+
+  const handleLogout = () => {
+    dispatch(logout());
+    navigate('/login');
+  };
+
+  const drawer = (
+    <Box sx={{ height: '100%', display: 'flex', flexDirection: 'column' }}>
+      <Box
+        sx={{
+          p: 3,
+          display: 'flex',
+          alignItems: 'center',
+          gap: 2,
+        }}
+      >
+        <Avatar
+          sx={{
+            width: 40,
+            height: 40,
+            bgcolor: green[600],
+            fontSize: '1.2rem',
+            fontWeight: 'bold',
+          }}
+        >
+          A
+        </Avatar>
+        <Typography
+          variant="h6"
+          sx={{
+            fontWeight: 'bold',
+            background: `linear-gradient(120deg, ${green[700]}, ${green[500]})`,
+            WebkitBackgroundClip: 'text',
+            WebkitTextFillColor: 'transparent',
+          }}
+        >
+          AgroNorDEAL
+        </Typography>
+      </Box>
+      <Divider sx={{ mx: 2 }} />
+      <List sx={{ flex: 1, px: 2 }}>
+        {navItems.map((item) => (
+          <StyledListItem key={item.text} disablePadding>
+            <StyledListItemButton
+              component={Link}
+              to={item.path}
+              selected={location.pathname === item.path}
+            >
+              <ListItemIcon sx={{ minWidth: 40 }}>{item.icon}</ListItemIcon>
+              <ListItemText 
+                primary={item.text}
+                primaryTypographyProps={{
+                  fontSize: '0.95rem',
+                  fontWeight: location.pathname === item.path ? 600 : 400,
+                }}
+              />
+            </StyledListItemButton>
+          </StyledListItem>
+        ))}
+      </List>
+      <Divider sx={{ mx: 2 }} />
+      <List sx={{ px: 2, pb: 2 }}>
+        <StyledListItem disablePadding>
+          <StyledListItemButton
+            onClick={handleLogout}
+            sx={{
+              color: theme.palette.error.main,
+              '&:hover': {
+                backgroundColor: theme.palette.error.light,
+                color: theme.palette.error.dark,
+              },
+            }}
+          >
+            <ListItemIcon sx={{ minWidth: 40 }}>
+              <Logout color="error" />
+            </ListItemIcon>
+            <ListItemText
+              primary="Cerrar sesión"
+              primaryTypographyProps={{
+                fontSize: '0.95rem',
+              }}
+            />
+          </StyledListItemButton>
+        </StyledListItem>
+      </List>
+    </Box>
+  );
+
+  return (
+    <Box sx={{ display: 'flex', minHeight: '100vh', bgcolor: '#f5f5f5' }}>
+      <CssBaseline />
+      <StyledAppBar
+        position="fixed"
+        sx={{
+          width: { sm: `calc(100% - ${drawerWidth}px)` },
+          ml: { sm: `${drawerWidth}px` },
+        }}
+      >
+        <Toolbar>
+          <IconButton
+            color="inherit"
+            aria-label="open drawer"
+            edge="start"
+            onClick={handleDrawerToggle}
+            sx={{ mr: 2, display: { sm: 'none' } }}
+          >
+            <MenuIcon />
+          </IconButton>
+          <Typography variant="h6" noWrap component="div">
+            AgroNorDEAL
+          </Typography>
+        </Toolbar>
+      </AppBar>
+      <Box
+        component="nav"
+        sx={{ width: { sm: drawerWidth }, flexShrink: { sm: 0 } }}
+      >
+        <Drawer
+          variant="temporary"
+          open={mobileOpen}
+          onClose={handleDrawerToggle}
+          ModalProps={{
+            keepMounted: true, // Better open performance on mobile.
+          }}
+          sx={{
+            display: { xs: 'block', sm: 'none' },
+            '& .MuiDrawer-paper': {
+              boxSizing: 'border-box',
+              width: drawerWidth,
+            },
+          }}
+        >
+          {drawer}
+        </Drawer>
+        <Drawer
+          variant="permanent"
+          sx={{
+            display: { xs: 'none', sm: 'block' },
+            '& .MuiDrawer-paper': {
+              boxSizing: 'border-box',
+              width: drawerWidth,
+            },
+          }}
+          open
+        >
+          {drawer}
+        </Drawer>
+      </Box>
+      <Box
+        component="main"
+        sx={{
+          flexGrow: 1,
+          p: 3,
+          width: { sm: `calc(100% - ${drawerWidth}px)` },
+        }}
+      >
+        <Toolbar />
+        <Outlet />
+      </Box>
+    </Box>
+  );
+};
+
+export default Layout;

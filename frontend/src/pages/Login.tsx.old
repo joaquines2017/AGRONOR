@@ -1,0 +1,234 @@
+import { useState } from 'react';
+import { useNavigate, useLocation } from 'react-router-dom';
+import { useDispatch } from 'react-redux';
+import { useFormik } from 'formik';
+import * as Yup from 'yup';
+import {
+  Container,
+  Box,
+  TextField,
+  Button,
+  Typography,
+  Paper,
+  Alert,
+  Avatar,
+  CssBaseline,
+  InputAdornment,
+} from '@mui/material';
+import { styled } from '@mui/material/styles';
+import { LockOutlined, Person, Key } from '@mui/icons-material';
+import { green } from '@mui/material/colors';
+import { authService } from '../services/auth.service';
+import { setCredentials } from '../store/slices/authSlice';
+
+const loginSchema = Yup.object().shape({
+  nombre_usuario: Yup.string().required('El nombre de usuario es requerido'),
+  clave: Yup.string().required('La contraseña es requerida'),
+});
+
+const Login = () => {
+  const navigate = useNavigate();
+  const location = useLocation();
+  const dispatch = useDispatch();
+  const [error, setError] = useState('');
+
+  const from = location.state?.from?.pathname || '/';
+
+  const formik = useFormik({
+    initialValues: {
+      nombre_usuario: '',
+      clave: '',
+    },
+    validationSchema: loginSchema,
+    onSubmit: async (values) => {
+      try {
+        setError('');
+        const data = await authService.login(values);
+        dispatch(setCredentials(data));
+        navigate(from, { replace: true });
+      } catch (err) {
+        setError('Credenciales inválidas');
+      }
+    },
+  });
+
+  // Estilos personalizados
+  const StyledPaper = styled(Paper)(({ theme }) => ({
+    marginTop: theme.spacing(8),
+    padding: theme.spacing(4),
+    display: 'flex',
+    flexDirection: 'column',
+    alignItems: 'center',
+    background: 'rgba(255, 255, 255, 0.9)',
+    backdropFilter: 'blur(10px)',
+    borderRadius: '16px',
+    boxShadow: '0 8px 32px 0 rgba(31, 38, 135, 0.37)',
+    border: '1px solid rgba(255, 255, 255, 0.18)',
+    transition: 'transform 0.2s ease-in-out',
+    '&:hover': {
+      transform: 'scale(1.02)',
+    },
+  }));
+
+  return (
+    <Container component="main" maxWidth="xs">
+      <CssBaseline />
+      <Box
+        sx={{
+          display: 'flex',
+          flexDirection: 'column',
+          alignItems: 'center',
+          justifyContent: 'center',
+          minHeight: '100vh',
+          background: 'linear-gradient(135deg, #a8e063 0%, #56ab2f 100%)',
+          padding: 3,
+        }}
+      >
+        <StyledPaper>
+          <Avatar sx={{ 
+            m: 1, 
+            bgcolor: green[600],
+            width: 56,
+            height: 56,
+            transform: 'scale(1)',
+            transition: 'transform 0.2s',
+            '&:hover': {
+              transform: 'scale(1.1)',
+            }
+          }}>
+            <LockOutlined sx={{ fontSize: 32 }} />
+          </Avatar>
+          <Typography 
+            component="h1" 
+            variant="h4" 
+            gutterBottom 
+            sx={{ 
+              fontWeight: 600,
+              color: '#2c3e50',
+              marginBottom: 3
+            }}
+          >
+            AgroNorDEAL
+          </Typography>
+          <Typography 
+            variant="h6" 
+            gutterBottom 
+            sx={{ 
+              color: '#666',
+              marginBottom: 3
+            }}
+          >
+            Iniciar Sesión
+          </Typography>
+
+          {error && (
+            <Alert severity="error" sx={{ width: '100%', mb: 2 }}>
+              {error}
+            </Alert>
+          )}
+
+          <Box
+            component="form"
+            onSubmit={formik.handleSubmit}
+            sx={{ width: '100%' }}
+          >
+            <TextField
+              fullWidth
+              margin="normal"
+              id="nombre_usuario"
+              name="nombre_usuario"
+              label="Nombre de usuario"
+              value={formik.values.nombre_usuario}
+              onChange={formik.handleChange}
+              error={
+                formik.touched.nombre_usuario &&
+                Boolean(formik.errors.nombre_usuario)
+              }
+              helperText={
+                formik.touched.nombre_usuario && formik.errors.nombre_usuario
+              }
+              InputProps={{
+                startAdornment: (
+                  <InputAdornment position="start">
+                    <Person sx={{ color: 'text.secondary' }} />
+                  </InputAdornment>
+                ),
+              }}
+              sx={{
+                '& .MuiOutlinedInput-root': {
+                  borderRadius: '12px',
+                  transition: 'all 0.2s',
+                  '&:hover': {
+                    transform: 'translateY(-2px)',
+                    boxShadow: '0 4px 8px rgba(0,0,0,0.1)',
+                  },
+                },
+              }}
+            />
+
+            <TextField
+              fullWidth
+              margin="normal"
+              id="clave"
+              name="clave"
+              label="Contraseña"
+              type="password"
+              value={formik.values.clave}
+              onChange={formik.handleChange}
+              error={formik.touched.clave && Boolean(formik.errors.clave)}
+              helperText={formik.touched.clave && formik.errors.clave}
+              InputProps={{
+                startAdornment: (
+                  <InputAdornment position="start">
+                    <Key sx={{ color: 'text.secondary' }} />
+                  </InputAdornment>
+                ),
+              }}
+              sx={{
+                '& .MuiOutlinedInput-root': {
+                  borderRadius: '12px',
+                  transition: 'all 0.2s',
+                  '&:hover': {
+                    transform: 'translateY(-2px)',
+                    boxShadow: '0 4px 8px rgba(0,0,0,0.1)',
+                  },
+                },
+              }}
+            />
+
+            <Button
+              fullWidth
+              variant="contained"
+              color="primary"
+              type="submit"
+              disabled={formik.isSubmitting}
+              sx={{
+                mt: 4,
+                mb: 2,
+                borderRadius: '12px',
+                padding: '12px',
+                backgroundColor: green[600],
+                fontSize: '1.1rem',
+                textTransform: 'none',
+                boxShadow: '0 4px 12px rgba(0,0,0,0.15)',
+                transition: 'all 0.3s ease',
+                '&:hover': {
+                  backgroundColor: green[700],
+                  transform: 'translateY(-2px)',
+                  boxShadow: '0 6px 16px rgba(0,0,0,0.2)',
+                },
+                '&:active': {
+                  transform: 'translateY(0)',
+                },
+              }}
+            >
+              {formik.isSubmitting ? 'Iniciando sesión...' : 'Iniciar sesión'}
+            </Button>
+          </Box>
+        </StyledPaper>
+      </Box>
+    </Container>
+  );
+};
+
+export default Login;

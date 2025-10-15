@@ -1,0 +1,77 @@
+# Dependencias
+node_modules/
+package-lock.json
+yarn.lock
+
+# Archivos de compilación
+dist/
+build/
+*.js.map
+
+# Variables de entorno
+.env
+.env.local
+.env.development
+.env.test
+.env.production
+
+# Logs
+logs/
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+lerna-debug.log*
+
+# Backups de base de datos
+backups/
+*.sql
+*.dump
+
+# Archivos temporales
+tmp/
+temp/
+*.tmp
+
+# Sistema operativo
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# IDEs
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.project
+.classpath
+.settings/
+
+# Archivos de prueba
+coverage/
+.nyc_output/
+*.test.js
+*.spec.js
+
+# Cache
+.cache/
+.parcel-cache/
+.eslintcache
+
+# Archivos subidos por usuarios
+uploads/
+public/uploads/
+
+# Certificados y llaves
+*.pem
+*.key
+*.crt
+*.p12
+
+# Configuraciones locales específicas
+config/local.ts
+config/local.js
+
+# Build de TypeScript
+*.tsbuildinfo
